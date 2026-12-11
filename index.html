@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>ShopIntent AI — Predict who will buy</title>
+    <meta name="description" content="On-device AI that predicts whether a website visitor will purchase, explains the reason with SHAP and recommends the next best action." />
+    <meta name="theme-color" content="#04090c" />
+    <meta name="color-scheme" content="dark light" />
+    <script src="/theme-init.js"></script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ShopIntent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:title" content="ShopIntent AI" />
+    <meta property="og:description" content="Know who will buy — before they do." />
+    <meta property="og:image" content="/icons/icon-512.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preload" href="/model/model.json" as="fetch" crossorigin />
+    <style>
+      /* critical paint: black + red glow before CSS/JS arrive (no white flash on launch) */
+      html{background:#04090c}html[data-theme=light]{background:#f3f7f9}body{margin:0;color:#ebeff2}
+      #boot{position:fixed;inset:0;display:grid;place-items:center;background:#04090c;transition:opacity .4s}
+      html[data-theme=light] #boot{background:#f3f7f9}
+      #boot svg{width:64px;height:64px;animation:bp 1.4s ease-in-out infinite}
+      @keyframes bp{50%{transform:scale(.92);opacity:.7}}
+    </style>
+  </head>
+  <body>
+    <div id="boot" aria-hidden="true">
+      <svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="148" fill="none" stroke="#3b4a55" stroke-width="44"/><circle cx="256" cy="256" r="148" fill="none" stroke="#bcf053" stroke-width="44" stroke-dasharray="680 1000" transform="rotate(-90 256 256)"/><circle cx="256" cy="256" r="58" fill="#ebeff2"/></svg>
+    </div>
+    <div id="root"></div>
+    <noscript>ShopIntent AI needs JavaScript enabled.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

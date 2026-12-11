@@ -1,0 +1,30 @@
+{
+  "name": "shopintent-ai",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/precompress.ts",
+    "start": "node server/server.ts",
+    "verify:model": "node scripts/verify-model.ts",
+    "icons": "node scripts/make-icons.ts",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "node scripts/db-reset.ts"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

@@ -1,0 +1,119 @@
+{
+ "version": "2026.12.1",
+ "project": "ShopIntent AI",
+ "modelName": "XGBoost (tuned)",
+ "nTrees": 1240,
+ "nNodes": 17346,
+ "baseMargin": -1.6373590316265068,
+ "threshold": 0.5,
+ "features": [
+  "ProductRelated",
+  "ProductRelated_Duration",
+  "BounceRates",
+  "ExitRates",
+  "PageValues",
+  "Month",
+  "VisitorType",
+  "Weekend",
+  "SpecialDay"
+ ],
+ "numFeatures": [
+  "ProductRelated",
+  "ProductRelated_Duration",
+  "BounceRates",
+  "ExitRates",
+  "PageValues",
+  "SpecialDay",
+  "Weekend"
+ ],
+ "catFeatures": [
+  "Month",
+  "VisitorType"
+ ],
+ "categories": {
+  "Month": [
+   "Aug",
+   "Dec",
+   "Feb",
+   "Jul",
+   "Jun",
+   "Mar",
+   "May",
+   "Nov",
+   "Oct",
+   "Sep"
+  ],
+  "VisitorType": [
+   "New_Visitor",
+   "Other",
+   "Returning_Visitor"
+  ]
+ },
+ "encoded": [
+  "ProductRelated",
+  "ProductRelated_Duration",
+  "BounceRates",
+  "ExitRates",
+  "PageValues",
+  "SpecialDay",
+  "Weekend",
+  "Month_Aug",
+  "Month_Dec",
+  "Month_Feb",
+  "Month_Jul",
+  "Month_Jun",
+  "Month_Mar",
+  "Month_May",
+  "Month_Nov",
+  "Month_Oct",
+  "Month_Sep",
+  "VisitorType_New_Visitor",
+  "VisitorType_Other",
+  "VisitorType_Returning_Visitor"
+ ],
+ "trainMedians": {
+  "ProductRelated": 19.0,
+  "ProductRelated_Duration": 658.9166667,
+  "BounceRates": 0.002020202,
+  "ExitRates": 0.024444444,
+  "PageValues": 0.0,
+  "SpecialDay": 0.0,
+  "Weekend": 0.0
+ },
+ "bestParams": {
+  "learning_rate": 0.00858687109885315,
+  "max_depth": 3,
+  "min_child_weight": 1.1272897640351225,
+  "subsample": 0.7050444280621456,
+  "colsample_bytree": 0.8960254702703438,
+  "gamma": 1.0771383971509276e-06,
+  "reg_alpha": 2.825463126090045e-05,
+  "reg_lambda": 0.6644494970121244
+ },
+ "validationMetrics": {
+  "ROC-AUC": 0.9253,
+  "PR-AUC": 0.7619,
+  "Accuracy": 0.9101,
+  "Precision": 0.7623,
+  "Recall": 0.6503,
+  "F1": 0.7019,
+  "Brier": 0.0717
+ },
+ "testMetrics": {
+  "ROC-AUC": 0.9223,
+  "PR-AUC": 0.7353,
+  "Accuracy": 0.901,
+  "Precision": 0.7258,
+  "Recall": 0.6294,
+  "F1": 0.6742,
+  "Brier": 0.0732
+ },
+ "versions": {
+  "scikit-learn": "1.6.1",
+  "xgboost": "3.4.1",
+  "lightgbm": "4.6.0",
+  "shap": "0.54.1",
+  "pandas": "2.2.3",
+  "numpy": "2.4.6"
+ }
+}

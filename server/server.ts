@@ -172,7 +172,7 @@ function send(res: ServerResponse, status: number, body: unknown) {
     'Cache-Control': 'no-store',
     'Content-Length': Buffer.byteLength(json),
   });
-  res.end(json);
+  res.end(res.req?.method === 'HEAD' ? undefined : json);
 }
 
 /** A visitor tag: trimmed, inner spaces collapsed, at most 80 characters; null when empty. */
@@ -223,7 +223,20 @@ const routes: [string, RegExp, Handler][] = [];
 const route = (method: string, path: string, h: Handler) =>
   routes.push([method, new RegExp('^' + path.replace(/:\w+/g, '([\\w-]+)') + '$'), h]);
 
-route('GET', '/api/health', (_q, res) => send(res, 200, { ok: true, model: model.meta.modelName, version: model.meta.version }));
+const healthHandler: Handler = (_req, res) => {
+  db.prepare('SELECT 1').get();
+  send(res, 200, {
+    ok: true,
+    status: 'alive',
+    uptimeSeconds: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+    model: model.meta.modelName,
+    version: model.meta.version,
+  });
+};
+
+route('GET', '/api/health', healthHandler);
+route('GET', '/api/ping', healthHandler);
 
 route('POST', '/api/auth/signup', async (req, res) => {
   rateLimit('signup:' + clientIp(req), 10, 3600e3);
@@ -506,10 +519,13 @@ const server = createServer(async (req, res) => {
         if (origin && new URL(origin).host !== req.headers.host) throw new HttpError(403, 'bad_origin');
       }
       for (const [m, re, h] of routes) {
-        const match = m === method && re.exec(url.pathname);
+        const match = (m === method || (m === 'GET' && method === 'HEAD')) && re.exec(url.pathname);
         if (match) return await h(req, res, match.slice(1));
       }
       throw new HttpError(404, 'not_found');
+    }
+    if ((method === 'GET' || method === 'HEAD') && (url.pathname === '/health' || url.pathname === '/healthz')) {
+      return await healthHandler(req, res, []);
     }
     if (method !== 'GET' && method !== 'HEAD') throw new HttpError(405, 'method_not_allowed');
     serveStatic(req, res);

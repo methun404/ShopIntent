@@ -3,13 +3,13 @@ import { useStore } from '../lib/store.tsx';
 import { Link, navigate } from '../lib/router.tsx';
 import { api } from '../lib/api.ts';
 import { Icon, Logo, type IconName } from '../components/Icon.tsx';
-import { Button, Gauge, RangeField, Segmented, BAND_COLOR } from '../components/ui.tsx';
+import { Button, Gauge, RangeField, Segmented, BAND_INK } from '../components/ui.tsx';
 import { ThemeToggle } from '../components/ThemeToggle.tsx';
-import { PointCloud } from '../components/PointCloud.tsx';
+import { VisitorSort } from '../components/VisitorSort.tsx';
 import { useModel, BandBadge } from '../components/PredictionView.tsx';
 import { predict, type VisitorInput } from '../engine/engine.ts';
 import { fmtFixed, fmtNum, fmtPct } from '../lib/format.ts';
-import { reasonText, type Key } from '../lib/i18n.ts';
+import { featureLabels, featureHelp, reasonText, type Key } from '../lib/i18n.ts';
 
 /** Fade/slide sections in as they scroll into view. */
 function useReveal() {
@@ -49,6 +49,9 @@ const DEMO: VisitorInput = {
 function LiveDemo() {
   const { t, lang, explain } = useStore();
   const model = useModel();
+  // plain-language labels on the landing page, never the raw column names
+  const L = featureLabels(lang, false);
+  const H = featureHelp(lang, false);
   const [x, setX] = useState<VisitorInput>(DEMO);
   const r = useMemo(() => (model ? predict(model, x) : null), [model, x]);
   return (
@@ -57,9 +60,12 @@ function LiveDemo() {
         <span class="eyebrow">{t('live')}</span>
         <h2 style={{ fontSize: 'clamp(28px,4.5vw,42px)', fontWeight: 760, letterSpacing: '-0.04em', lineHeight: 1.05 }}>{t('live_title')}</h2>
         <p class="muted" style={{ margin: '10px 0 14px' }}>{t('live_sub')}</p>
-        <RangeField label="PageValues" value={x.PageValues} min={0} max={150} step={1} onChange={(v) => setX({ ...x, PageValues: v })} />
-        <RangeField label="ExitRates" value={x.ExitRates} min={0} max={0.2} step={0.001} onChange={(v) => setX({ ...x, ExitRates: v })} />
-        <RangeField label="ProductRelated" value={x.ProductRelated} min={0} max={150} step={1} onChange={(v) => setX({ ...x, ProductRelated: v })} />
+        <RangeField label={L.PageValues} help={H.PageValues} hintAlways value={x.PageValues} min={0} max={150} step={1}
+          decimals={1} onChange={(v) => setX({ ...x, PageValues: v })} />
+        <RangeField label={L.ExitRates} help={H.ExitRates} hintAlways value={x.ExitRates} min={0} max={0.2} step={0.001}
+          scale={100} decimals={1} unit="%" onChange={(v) => setX({ ...x, ExitRates: v })} />
+        <RangeField label={L.ProductRelated} help={H.ProductRelated} hintAlways value={x.ProductRelated} min={0} max={150} step={1}
+          decimals={0} integer onChange={(v) => setX({ ...x, ProductRelated: v })} />
         <div style={{ paddingTop: 14 }}>
           <Segmented value={x.VisitorType} onChange={(v) => setX({ ...x, VisitorType: v })}
             options={[{ value: 'Returning', label: t('vt_Returning') }, { value: 'New', label: t('vt_New') }, { value: 'Other', label: t('vt_Other') }]} />
@@ -71,7 +77,7 @@ function LiveDemo() {
             <Gauge value={r.probability} band={r.band} size={250} label={fmtPct(lang, r.probability)} sub={t('probability')} />
             <div class="verdict"><h2 style={{ fontSize: 22 }}>{r.willBuy ? t('likely') : t('unlikely')}</h2><BandBadge band={r.band} /></div>
             <p class="muted" style={{ fontSize: 14 }}><b style={{ color: 'var(--text)' }}>{explain(r.drivers)}</b></p>
-            <p style={{ fontSize: 14, color: BAND_COLOR[r.band] }}>{t(`rec_${r.band}` as Key)}</p>
+            <p style={{ fontSize: 14, color: BAND_INK[r.band] }}>{t(`rec_${r.band}` as Key)}</p>
           </>
         ) : (
           <div style={{ height: 250, display: 'grid', placeItems: 'center' }}><span class="spinner" /></div>
@@ -87,9 +93,10 @@ export function Landing() {
   useReveal();
   const navRef = useRef<HTMLElement>(null);
 
+  // wide cards sit at 1, 4 and 5 so each row of the 3-column grid fills exactly (2+1 / 1+2 / 2+1)
   const features: [IconName, Key, Key, string?][] = [
-    ['cpu', 'f1_t', 'f1_d', 'wide'], ['brain', 'f2_t', 'f2_d'], ['target', 'f3_t', 'f3_d'],
-    ['layers', 'f4_t', 'f4_d'], ['phone', 'f5_t', 'f5_d', 'wide'], ['shield', 'f6_t', 'f6_d', 'wide'],
+    ['shield', 'f1_t', 'f1_d', 'wide'], ['gift', 'f2_t', 'f2_d'], ['brain', 'f3_t', 'f3_d'],
+    ['layers', 'f4_t', 'f4_d', 'wide'], ['phone', 'f5_t', 'f5_d', 'wide'], ['lock', 'f6_t', 'f6_d'],
   ];
 
   const primary = user
@@ -101,9 +108,9 @@ export function Landing() {
       <nav class="nav glass" ref={navRef}>
         <Link href="/" class="brand"><Logo size={28} /> ShopIntent</Link>
         <div class="nav-links">
-          <a href="#features">{t('nav_features')}</a>
+          <a href="#who">{t('who_title')}</a>
+          <a href="#features">{t('f_title')}</a>
           <a href="#how">{t('nav_how')}</a>
-          <a href="#model">{t('nav_model')}</a>
         </div>
         <ThemeToggle />
         <button class="icon-btn" aria-label={t('language')} onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
@@ -121,35 +128,54 @@ export function Landing() {
       </nav>
 
       <header class="hero wrap">
-        <PointCloud motion={motion} light={isLight} />
+        <VisitorSort motion={motion} light={isLight} tags={[
+          { name: t('band_low'), pct: '83%' },
+          { name: t('band_medium'), pct: '10%' },
+          { name: t('band_high'), pct: '7%' },
+        ]} />
         <div class="hero-grid">
           <div>
             <span class="kicker glass rise"><b>AI</b>{t('hero_kicker')}</span>
-            <h1 class="rise" style={{ '--i': 1 } as any}>{t('hero_title_1')}<br /><span class="grad">{t('hero_title_2')}</span></h1>
+            <h1 class="rise" style={{ '--i': 1 } as any}><span>{t('hero_title_1')}</span><span class="grad">{t('hero_title_2')}</span></h1>
             <p class="hero-sub rise" style={{ '--i': 2 } as any}>{t('hero_sub')}</p>
             <div class="hero-cta rise" style={{ '--i': 3 } as any}>
               {primary}
               {!user && <Button size="lg" icon="zap" loading={guest.busy} onClick={guest.start}>{t('tryDemo')}</Button>}
             </div>
-            <div class="hero-proof rise" style={{ '--i': 4 } as any}>
-              <Icon name="shield" size={16} /> XGBoost · SHAP · Optuna
-              <span>·</span>
-              <Icon name="wifiOff" size={16} /> {t('offlineReady')}
-            </div>
+            <ul class="hero-proof rise" style={{ '--i': 4 } as any}>
+              <li><Icon name="zap" size={15} />{t('hero_p1')}</li>
+              <li><Icon name="check" size={15} />{t('hero_p2')}</li>
+              <li><Icon name="shield" size={15} />{t('hero_p3')}</li>
+            </ul>
           </div>
-          <HeroCard />
+          <div class="hero-visual">
+            <p class="hero-visual-cap">{t('hero_viz_cap')}</p>
+          </div>
         </div>
+        <a class="hero-scroll" href="#who"><span>{t('hero_scroll')}</span><Icon name="chevronDown" size={16} /></a>
       </header>
 
       <section class="wrap">
+        <p class="trust-head reveal">{t('proof_title')}</p>
         <div class="stats">
-          {[
-            [fmtFixed(lang, 0.922, 3), t('stat_auc')],
-            [fmtPct(lang, 0.901, 1), t('stat_acc')],
-            [fmtNum(lang, 12330), t('stat_sessions')],
-            ['<' + fmtNum(lang, 1) + 'ms', t('stat_speed')],
-          ].map(([v, l], i) => (
-            <div class="stat glass hl reveal" style={{ '--i': i } as any} key={l}><strong>{v}</strong><span>{l}</span></div>
+          {([['trust_1v', 'trust_1l'], ['trust_2v', 'trust_2l'], ['trust_3v', 'trust_3l'], ['trust_4v', 'trust_4l']] as const).map(([v, l], i) => (
+            <div class="stat glass hl reveal" style={{ '--i': i } as any} key={l}><strong>{t(v)}</strong><span>{t(l)}</span></div>
+          ))}
+        </div>
+      </section>
+
+      <section class="section wrap" id="who">
+        <div class="section-head reveal">
+          <h2>{t('who_title')}</h2>
+          <p class="section-sub">{t('who_sub')}</p>
+        </div>
+        <div class="who-grid">
+          {([['cart', 'who1_t', 'who1_d'], ['target', 'who2_t', 'who2_d'], ['user', 'who3_t', 'who3_d']] as const).map(([icon, ti, d], i) => (
+            <article class="who-card glass hl reveal" style={{ '--i': i } as any} key={ti}>
+              <div class="f-ico"><Icon name={icon as IconName} size={22} /></div>
+              <h3>{t(ti)}</h3>
+              <p>{t(d)}</p>
+            </article>
           ))}
         </div>
       </section>
@@ -158,7 +184,6 @@ export function Landing() {
 
       <section class="section wrap" id="features">
         <div class="section-head reveal">
-          <span class="eyebrow">{t('nav_features')}</span>
           <h2>{t('f_title')}</h2>
         </div>
         <div class="bento">
@@ -174,7 +199,6 @@ export function Landing() {
 
       <section class="section wrap" id="how">
         <div class="section-head reveal">
-          <span class="eyebrow">{t('nav_how')}</span>
           <h2>{t('how_title')}</h2>
         </div>
         <div class="steps">
@@ -187,34 +211,26 @@ export function Landing() {
         </div>
       </section>
 
-      <section class="section wrap">
-        <div class="section-head reveal"><h2>{t('bands_title')}</h2></div>
+      <section class="section wrap" id="impact">
+        <div class="section-head reveal">
+          <h2>{t('impact_title')}</h2>
+          <p class="section-sub">{t('impact_sub')}</p>
+        </div>
         <div class="band-cards">
           {([['high', '≥ 70%', 'cart'], ['medium', '40–69%', 'gift'], ['low', '< 40%', 'bell']] as const).map(([b, pct, icon], i) => (
             <div class="band-card glass hl reveal" style={{ '--i': i } as any} key={b}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span class="pct" style={{ color: BAND_COLOR[b] }}>{pct}</span>
+                <span class="pct" style={{ color: BAND_INK[b] }}>{pct}</span>
                 <Icon name={icon} size={26} />
               </div>
               <BandBadge band={b} />
               <p>{t(`rec_${b}` as Key)}</p>
+              <div class="band-eff">
+                <span>{t('impact_eff')}</span>
+                <p>{t(`eff_${b}` as Key)}</p>
+              </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section class="section wrap" id="model">
-        <div class="model-box glass reveal">
-          <div>
-            <span class="eyebrow">{t('nav_model')}</span>
-            <h3>{t('model_title')}</h3>
-            <p>{t('model_sub')}</p>
-          </div>
-          <div class="metrics">
-            {[['ROC-AUC', 0.9223], ['PR-AUC', 0.7353], ['Accuracy', 0.901], ['F1', 0.6742]].map(([k, v]) => (
-              <div class="metric" key={k}><span>{k}</span><strong>{fmtFixed(lang, v as number, 3)}</strong><em>{t('test')}</em></div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -233,39 +249,6 @@ export function Landing() {
           <span>{t('footer')}</span>
         </footer>
       </section>
-    </div>
-  );
-}
-
-function HeroCard() {
-  const { t, lang } = useStore();
-  // looping showcase: animates between three real-looking sessions
-  const frames = [
-    { p: 0.78, band: 'high' as const, reason: lang === 'bn' ? 'PageValues বেশি এবং ExitRates কম' : 'High PageValues and low ExitRates' },
-    { p: 0.58, band: 'medium' as const, reason: lang === 'bn' ? 'PageValues বেশি এবং নভেম্বর মাসে ভিজিট' : 'High PageValues and visit in November' },
-    { p: 0.04, band: 'low' as const, reason: lang === 'bn' ? 'PageValues কম এবং ExitRates বেশি' : 'Low PageValues and high ExitRates' },
-  ];
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % frames.length), 3600);
-    return () => clearInterval(id);
-  }, []);
-  const f = frames[i];
-  return (
-    <div style={{ position: 'relative' }} class="rise">
-      <div class="hero-card glass hl" style={{ '--i': 2 } as any}>
-        <div class="hc-top">
-          <span>{t('result')}</span>
-          <span class="live-dot">{t('live')}</span>
-        </div>
-        <Gauge value={f.p} band={f.band} size={240} label={fmtPct(lang, f.p)} sub={t('probability')} />
-        <div class="verdict"><h2 style={{ fontSize: 21 }}>{f.p >= 0.5 ? t('likely') : t('unlikely')}</h2><BandBadge band={f.band} /></div>
-        <p class="reason" style={{ textAlign: 'center', justifySelf: 'center' }}><span class="faint">{t('reason')}: </span><b>{f.reason}</b></p>
-        <div class="rec-card glass" style={{ padding: 14 }}>
-          <div class="rec-ico" style={{ width: 38, height: 38, borderRadius: 13 }}><Icon name={f.band === 'high' ? 'cart' : f.band === 'medium' ? 'gift' : 'bell'} size={18} /></div>
-          <p style={{ fontSize: 13.5, alignSelf: 'center' }}>{t(`rec_${f.band}` as Key)}</p>
-        </div>
-      </div>
     </div>
   );
 }

@@ -7,6 +7,8 @@ import type { Band } from '../engine/engine.ts';
 
 // CSS variables, so the Vantage palette (and light mode) drive every chart mark
 export const BAND_COLOR: Record<Band, string> = { high: 'var(--band-high)', medium: 'var(--band-medium)', low: 'var(--band-low)' };
+/** Same hues, dark enough to carry small text on light paper. Use for type; BAND_COLOR for shapes. */
+export const BAND_INK: Record<Band, string> = { high: 'var(--band-high-ink)', medium: 'var(--band-medium-ink)', low: 'var(--band-low-ink)' };
 
 // ------------------------------------------------------------------ layout primitives
 export function Card({ children, class: cls = '', style, interactive, as = 'section', ...rest }:

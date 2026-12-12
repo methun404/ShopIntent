@@ -3,7 +3,7 @@ import { normTag } from '../lib/groups.ts';
 import { useStore } from '../lib/store.tsx';
 import { navigate } from '../lib/router.tsx';
 import { Icon } from '../components/Icon.tsx';
-import { Button, Card, Chip, LineChart, RangeField, Segmented, Sheet, Skeleton, Ring, BAND_COLOR } from '../components/ui.tsx';
+import { Button, Card, Chip, LineChart, RangeField, Segmented, Sheet, Skeleton, Ring, BAND_INK } from '../components/ui.tsx';
 import { RecInline, ResultHero, ShapPanel, useModel } from '../components/PredictionView.tsx';
 import { FEATURES, MONTHS, predict, sweep, type Month, type VisitorInput, LIMITS } from '../engine/engine.ts';
 import { FEATURE_SOURCE, featureHelp, featureLabels, fill, monthShort, type Key } from '../lib/i18n.ts';
@@ -283,7 +283,7 @@ export default function Predict() {
         <button class={`mini-result glass ${heroVisible ? 'hide' : ''}`} onClick={() => heroRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
           <Ring value={res.probability} band={res.band} size={46} />
           <div>
-            <strong style={{ color: BAND_COLOR[res.band] }}>{fmtPct(lang, res.probability)}</strong>
+            <strong style={{ color: BAND_INK[res.band] }}>{fmtPct(lang, res.probability)}</strong>
             <span>{res.willBuy ? t('likely') : t('unlikely')}</span>
           </div>
           <Icon name="chevronDown" />
